@@ -9,7 +9,7 @@
 <title>FRETBOOK</title>
 <meta name="claude:search" content="A guitar chord songbook app: search a song, read its chords above the lyrics, transpose up or down, set a capo, and see a fretboard diagram for every chord. Paste chord sheets or open Word and text files to add songs. Works on phones, tablets such as iPad, and desktop. Looks like a clean printed chord chart with red chord names and small finger charts, similar to a chord sheet or tab viewer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Rye&family=Playfair+Display:wght@700;900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Rye&family=Great+Vibes&family=Playfair+Display:wght@700;900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday tool for a guitarist mid-practice: clear, quick, legible at arm's length
    IDEA a printed chord chart on a music stand: lyrics, red chord names above, finger charts in the margin
@@ -30,6 +30,8 @@ button,select,label,.ch,.dg figure{touch-action:manipulation;-webkit-tap-highlig
 header{background:radial-gradient(ellipse 60% 180% at 12% 50%,#f2b252 0,#d9792a 22%,#8a3a12 48%,#3a1608 75%,#1e0c05 100%);border-bottom:3px double #c9963f;box-shadow:0 6px 24px #0008;color:var(--indk);padding:max(14px,env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 14px max(4vw,16px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;position:relative;z-index:5}
 .brand{font:400 30px/1 Rye,Georgia,serif;letter-spacing:.02em;text-shadow:0 2px 0 #3a1608,0 0 18px #ffcf7a66;display:flex;align-items:center;gap:10px}
 .brand svg{width:40px;height:40px}
+.bt{display:flex;flex-direction:column;line-height:1}
+.bt small{font:400 22px/1 'Great Vibes',cursive;color:#fff4dc;text-shadow:0 1px 0 #3a1608,0 0 10px #ffcf7a88;letter-spacing:0;margin:2px 0 0 38px}
 .sr{flex:1 1 320px;position:relative;max-width:620px}
 .sr input{width:100%;height:46px;border-radius:23px;border:2px solid #c9963f;padding:0 14px 0 42px;font-size:16px;background:#fff4dcee;color:#2a1408}
 .sr input::placeholder{color:#8a5a33}
@@ -55,6 +57,7 @@ h1{font:900 clamp(32px,4.8vw,52px)/1.05 'Playfair Display',Georgia,serif;letter-
 .ib{min-width:44px;height:44px;border-radius:22px;border:1px solid #7a4a24;background:linear-gradient(180deg,#3a2112,#24130a);box-shadow:inset 0 1px 0 #ffffff14;cursor:pointer;font-weight:600;padding:0 12px;white-space:nowrap}
 @media(hover:hover){.ib:hover{border-color:var(--ctl)}.hbtn:hover{background:#ffffff33}.res button:hover{background:var(--panel)}}
 .ib:focus-visible,select:focus-visible,.res button:focus-visible,.hbtn:focus-visible{outline:3px solid var(--ctl);outline-offset:2px}
+.play{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:#1e0c05;background:linear-gradient(180deg,#ff5a4a,#c8241a)!important;border-color:#ff8a6a!important;color:#fff;box-shadow:0 0 14px #ff5a4a66}
 .ib.on{background:linear-gradient(180deg,#f2b252,#d9792a);color:#1e0c05;box-shadow:0 0 14px #f2b25288;border-color:var(--ctl)}
 .val{font:600 18px "IBM Plex Mono",monospace;min-width:3.2ch;text-align:center}
 select{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 8px;font-size:16px}
@@ -114,13 +117,13 @@ input[type=range]{accent-color:var(--ctl);width:90px}
 </head>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#f3d28a"/><circle cx="20" cy="20" r="16.5" fill="none" stroke="#3a1608" stroke-width="2" stroke-dasharray="2 1.6"/><circle cx="20" cy="20" r="13.5" fill="none" stroke="#8a3a12" stroke-width="2"/><circle cx="20" cy="20" r="11" fill="#140803"/><g stroke="#f6e9cc" stroke-width=".8"><line x1="15" y1="4" x2="15" y2="36"/><line x1="18.3" y1="4" x2="18.3" y2="36"/><line x1="21.7" y1="4" x2="21.7" y2="36"/><line x1="25" y1="4" x2="25" y2="36"/></g></svg>FRETBOOK</div>
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#f3d28a"/><circle cx="20" cy="20" r="16.5" fill="none" stroke="#3a1608" stroke-width="2" stroke-dasharray="2 1.6"/><circle cx="20" cy="20" r="13.5" fill="none" stroke="#8a3a12" stroke-width="2"/><circle cx="20" cy="20" r="11" fill="#140803"/><g stroke="#f6e9cc" stroke-width=".8"><line x1="15" y1="4" x2="15" y2="36"/><line x1="18.3" y1="4" x2="18.3" y2="36"/><line x1="21.7" y1="4" x2="21.7" y2="36"/><line x1="25" y1="4" x2="25" y2="36"/></g></svg><span class="bt">FRETBOOK<small>by Chhetri</small></span></div>
   <div class="sr">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
     <input id="q" type="search" placeholder="Search a song, artist or lyric" autocomplete="off" aria-label="Search songs">
     <div class="res" id="res" role="listbox"></div>
   </div>
-  <button class="hbtn" id="addBtn">+ Add a song</button>
+  <button class="hbtn" id="addBtn" hidden>+ Add a song</button>
   <button class="hbtn" id="unl">Unlock my songs</button>
 </header>
 <main>
@@ -131,7 +134,7 @@ input[type=range]{accent-color:var(--ctl);width:90px}
       <div class="grp"><span>Transpose</span><button class="ib" id="tDn" aria-label="Transpose down">−</button><span class="val" id="tVal">0</span><button class="ib" id="tUp" aria-label="Transpose up">+</button></div>
       <div class="grp"><span>Capo</span><select id="capo" aria-label="Capo fret"></select></div>
       <div class="grp"><button class="ib" id="fDn" aria-label="Smaller text">A−</button><button class="ib" id="fUp" aria-label="Larger text">A+</button></div>
-      <div class="grp"><button class="ib" id="scr">Auto-scroll</button><input type="range" id="spd" min="1" max="10" value="3" aria-label="Scroll speed" class="hide-s"></div>
+      <div class="grp"><a class="ib play" id="play" target="_blank" rel="noopener" href="https://www.youtube.com/"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>Play</a><button class="ib" id="scr">Auto-scroll</button><input type="range" id="spd" min="1" max="10" value="3" aria-label="Scroll speed" class="hide-s"></div>
       <div class="grp"><button class="ib" id="lefty">Left-handed</button><button class="ib" id="copy">Copy</button><button class="ib" id="edit">Edit</button><button class="ib" id="reset">Reset</button></div>
     </div>
   </section>
@@ -151,6 +154,7 @@ input[type=range]{accent-color:var(--ctl);width:90px}
   <h2 id="dlgT">Add a song</h2>
   <p>Paste a chord sheet from any site or book. Chords written above the lyrics and ChordPro like <code>[Am]There is a [C]house</code> both work.</p>
   <div class="f2"><label>Title<input id="fTitle" required></label><label>Artist<input id="fArtist"></label></div>
+  <label style="margin-bottom:10px">YouTube link (optional)<input id="fYt" type="url" placeholder="https://www.youtube.com/watch?v=..."></label>
   <div class="fl"><label class="ib up" for="fFile">Open a file</label><input type="file" id="fFile" accept=".docx,.txt,.pro,.cho,.chopro,.chordpro,text/plain"><span id="fMsg">Word (.docx), text or ChordPro files</span></div>
   <label>Chords and lyrics<textarea id="fText" required spellcheck="false" placeholder="Am        C        D
 There is a house in New Orleans"></textarea></label>
@@ -335,7 +339,7 @@ function render(){song=byId(st.cur);parsed=parse(song.text);P=per();
   const any=l.segs.some(s=>s.c);h+=`<div class="ln${any?'':' nc'}${l.co?' co':''}">`+l.segs.map(s=>{let n='';if(s.c){n=nm(tr(s.c,play),fl);if(!used.includes(n))used.push(n)}return`<span class="sg"><b class="ch"${n?` data-c="${esc(n)}"`:''}>${esc(n)}</b><span class="ly">${esc(s.t)}</span></span>`}).join('')+'</div>'}
  $('sheet').innerHTML=h;
  $('dg').innerHTML=used.map(n=>`<figure data-c="${esc(n)}"><figcaption>${esc(n)}</figcaption>${svg(shape(pc(n)))}</figure>`).join('')||'<p class="note">No chords found in this song.</p>';
- $('edit').hidden=!song.mine;$('lefty').classList.toggle('on',lefty);
+ $('edit').hidden=!song.mine;{const y=String(song.yt||'');$('play').href=/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(y)?y:'https://www.youtube.com/results?search_query='+encodeURIComponent(song.title+' '+(song.artist&&!/traditional|hymn|spiritual/i.test(song.artist)?song.artist:'')+' song');$('play').title='Play '+song.title+' on YouTube and start scrolling'}$('lefty').classList.toggle('on',lefty);
  requestAnimationFrame(()=>document.documentElement.style.setProperty('--stk',(document.querySelector('.top').offsetHeight+16)+'px'))}
 // ---------- controls ----------
 for(let i=0;i<=9;i++)$('capo').insertAdjacentHTML('beforeend',`<option value="${i}">${i?'Fret '+i:'None'}</option>`);
@@ -351,6 +355,7 @@ $('copy').onclick=async e=>{const play=P.t-P.capo,k=keyOf(),fl=k?flatKey(tr(k,pl
  for(const l of parsed.lines){if(l.k==='b'){out+='\n';continue}if(l.k==='h'){out+='['+l.t+']\n';continue}let cl='',ly='';for(const s of l.segs){const n=s.c?nm(tr(s.c,play),fl):'';const w=Math.max(s.t.length,n?n.length+1:0);cl+=n.padEnd(w);ly+=s.t.padEnd(w)}out+=(l.segs.some(s=>s.c)?cl.trimEnd()+'\n':'')+(ly.trim()?ly.trimEnd()+'\n':'')}
  try{await navigator.clipboard.writeText(out);e.target.textContent='Copied'}catch(x){e.target.textContent='Copy blocked'}setTimeout(()=>e.target.textContent='Copy',1600)};
 let scr=0,pos=0,lastT=0;const loop=t=>{if(!scr)return;const dt=lastT?Math.min(t-lastT,100):16;lastT=t;const se=document.scrollingElement||document.documentElement;pos+=(+$('spd').value)*dt*.012;window.scrollTo(0,pos);if(Math.ceil(window.scrollY+innerHeight)>=se.scrollHeight-2){scr=0;$('scr').classList.remove('on');$('scr').textContent='Auto-scroll';return}requestAnimationFrame(loop)};
+$('play').addEventListener('click',()=>{if(!scr)$('scr').click()});
 $('scr').onclick=()=>{scr=!scr;$('scr').classList.toggle('on',!!scr);$('scr').textContent=scr?'Stop scroll':'Auto-scroll';if(scr){pos=window.scrollY;lastT=0;requestAnimationFrame(loop)}};
 ['wheel','touchstart'].forEach(ev=>addEventListener(ev,()=>{if(scr)pos=window.scrollY+1},{passive:true}));
 // chord popover + highlight
@@ -363,7 +368,7 @@ addEventListener('scroll',()=>pop.classList.remove('on'),{passive:true});
 const q=$('q'),res=$('res');let hits=[],hi=0;
 function search(){const v=q.value.trim().toLowerCase();const S=all();
  hits=v?S.filter(s=>(s.title+' '+(s.artist||'')).toLowerCase().includes(v)).concat(S.filter(s=>!(s.title+' '+(s.artist||'')).toLowerCase().includes(v)&&s.text.replace(/\[[^\]]*\]/g,'').toLowerCase().includes(v))):S;hi=0;
- if(!hits.length){const e=encodeURIComponent(q.value.trim());res.innerHTML=`<div class="none">“${esc(q.value.trim())}” isn't in your songbook yet. Find the chords on <a href="https://www.ultimate-guitar.com/search.php?search_type=title&value=${e}" target="_blank" rel="noopener">Ultimate Guitar</a> or <a href="https://www.google.com/search?q=${e}%20chords" target="_blank" rel="noopener">Google</a>, copy them, then <a href="#" id="pasteLnk">paste them here</a>.</div>`}
+ if(!hits.length){const e=encodeURIComponent(q.value.trim());res.innerHTML=`<div class="none">“${esc(q.value.trim())}” isn't in your songbook yet. Find the chords on <a href="https://www.ultimate-guitar.com/search.php?search_type=title&value=${e}" target="_blank" rel="noopener">Ultimate Guitar</a> or <a href="https://www.google.com/search?q=${e}%20chords" target="_blank" rel="noopener">Google</a>, copy them${$('addBtn').hidden?'':', then <a href="#" id="pasteLnk">paste them here</a>'}.</div>`}
  else res.innerHTML=hits.map((s,i)=>`<button type="button" data-id="${esc(s.id)}" class="${i===hi?'hi':''}"><span>${esc(s.title)}</span><small>${esc(s.artist||'')}${s.mine?' · yours':s.book?' · my songs':''}</small></button>`).join('');
  res.classList.add('on')}
 q.addEventListener('input',search);q.addEventListener('focus',search);
@@ -372,11 +377,11 @@ res.addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(b.
 function open(id){st.cur=id;save();q.value='';res.classList.remove('on');q.blur();scrollTo(0,0);render()}
 // ---------- add / edit ----------
 let editing=null;const ov=$('ov');
-function dlg(s,title){editing=s;$('dlgT').textContent=s?'Edit song':'Add a song';$('fTitle').value=s?s.title:(title||'');$('fArtist').value=s?s.artist||'':'';$('fText').value=s?s.text:'';$('fDel').hidden=!s;$('fMsg').textContent='Word (.docx), text or ChordPro files';$('fDel').textContent='Delete song';ov.classList.add('on');res.classList.remove('on');setTimeout(()=>(s||title?$('fText'):$('fTitle')).focus(),30)}
+function dlg(s,title){editing=s;$('dlgT').textContent=s?'Edit song':'Add a song';$('fTitle').value=s?s.title:(title||'');$('fArtist').value=s?s.artist||'':'';$('fYt').value=s?s.yt||'':'';$('fText').value=s?s.text:'';$('fDel').hidden=!s;$('fMsg').textContent='Word (.docx), text or ChordPro files';$('fDel').textContent='Delete song';ov.classList.add('on');res.classList.remove('on');setTimeout(()=>(s||title?$('fText'):$('fTitle')).focus(),30)}
 $('addBtn').onclick=()=>dlg(null);$('edit').onclick=()=>dlg(song);$('fCancel').onclick=()=>ov.classList.remove('on');
 ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('on')});
 $('fText').addEventListener('input',e=>{const m=parse(e.target.value).meta;if(m.title&&!$('fTitle').value)$('fTitle').value=m.title;if(m.artist&&!$('fArtist').value)$('fArtist').value=m.artist});
-$('frm').addEventListener('submit',e=>{e.preventDefault();const d={title:$('fTitle').value.trim(),artist:$('fArtist').value.trim(),text:$('fText').value.replace(/\t/g,'    '),mine:true};
+$('frm').addEventListener('submit',e=>{e.preventDefault();const d={title:$('fTitle').value.trim(),artist:$('fArtist').value.trim(),yt:$('fYt').value.trim(),text:$('fText').value.replace(/\t/g,'    '),mine:true};
  if(editing)Object.assign(editing,d);else{d.id='my-'+Date.now();st.mine.unshift(d);editing=d}st.cur=editing.id;save();ov.classList.remove('on');render();cloudPut(editing)});
 $('fDel').onclick=e=>{if(e.target.textContent!=='Tap again to delete'){e.target.textContent='Tap again to delete';return}st.mine=st.mine.filter(s=>s!==editing);delete st.per[editing.id];cloudDel(editing.id);pushPer();st.cur=LIB[0].id;save();ov.classList.remove('on');render()};
 // ---------- open a file ----------
@@ -405,10 +410,10 @@ const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 async function unlock(pw){const r=await fetch('songs.enc.json',{cache:'no-cache'});if(!r.ok)throw new Error('fetch');const e=await r.json();const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(e.salt),iterations:e.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.iv)},key,b64(e.data));const arr=JSON.parse(new TextDecoder().decode(pt));
- BOOK=arr.map(x=>({id:String(x.id),title:String(x.title||''),artist:String(x.artist||''),text:String(x.text||''),book:true}));$('unl').textContent='My songs ('+BOOK.length+')';render()}
+ $('addBtn').hidden=false;BOOK=arr.map(x=>({id:String(x.id),title:String(x.title||''),artist:String(x.artist||''),yt:String(x.yt||''),text:String(x.text||''),book:true}));$('unl').textContent='My songs ('+BOOK.length+')';render()}
 const uov=$('uov'),PWK='fretbook.pw';
 $('unl').onclick=()=>{if(BOOK.length){q.value='';search();res.innerHTML=BOOK.map((s,i)=>`<button type="button" data-id="${esc(s.id)}"><span>${esc(s.title)}</span><small>${esc(s.artist)} · my songs</small></button>`).join('')+'<button type="button" id="lockB"><span>Lock my songs on this device</span><small></small></button>';hits=BOOK.slice();res.classList.add('on');return}$('umsg').textContent='';$('uLock').hidden=true;uov.classList.add('on');setTimeout(()=>$('upw').focus(),30)};
-res.addEventListener('click',e=>{if(e.target.closest('#lockB')){try{localStorage.removeItem(PWK)}catch(x){}BOOK=[];$('unl').textContent='Unlock my songs';res.classList.remove('on');render()}});
+res.addEventListener('click',e=>{if(e.target.closest('#lockB')){try{localStorage.removeItem(PWK)}catch(x){}BOOK=[];$('addBtn').hidden=true;$('unl').textContent='Unlock my songs';res.classList.remove('on');render()}});
 $('ushow').onchange=e=>{$('upw').type=e.target.checked?'text':'password'};
 $('uCancel').onclick=()=>uov.classList.remove('on');uov.addEventListener('click',e=>{if(e.target===uov)uov.classList.remove('on')});
 $('ufrm').addEventListener('submit',async e=>{e.preventDefault();const pw=$('upw').value.trim().toLowerCase().replace(/[\s_–—]+/g,'-');$('umsg').textContent='Unlocking…';try{await unlock(pw);try{localStorage.setItem(PWK,pw)}catch(x){}uov.classList.remove('on');$('upw').value='';const first=BOOK[0];if(first){st.cur=first.id;save();render()}}catch(x){$('umsg').textContent=x.message==='fetch'?'Could not load your songs. Check your connection.':'Wrong password. Try again.'}});
