@@ -1,0 +1,26 @@
+name: Build Android APK
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Build APK
+        working-directory: android
+        run: gradle --no-daemon assembleRelease
+      - name: Publish to release
+        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk FRETBOOK.apk
+          gh release delete apk --yes --cleanup-tag || true
+          gh release create apk FRETBOOK.apk --title "FRETBOOK Android app" --notes "Install FRETBOOK.apk on your Android phone. The app opens https://xeltztrustme.github.io/fretbook/ and always shows the latest version of the site." --latest
