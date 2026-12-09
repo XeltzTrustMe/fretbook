@@ -5,36 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#170f2e">
+<meta name="theme-color" content="#3a1608">
 <title>FRETBOOK</title>
 <meta name="claude:search" content="A guitar chord songbook app: search a song, read its chords above the lyrics, transpose up or down, set a capo, and see a fretboard diagram for every chord. Paste chord sheets or open Word and text files to add songs. Works on phones, tablets such as iPad, and desktop. Looks like a clean printed chord chart with red chord names and small finger charts, similar to a chord sheet or tab viewer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Rye&family=Playfair+Display:wght@700;900&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday tool for a guitarist mid-practice: clear, quick, legible at arm's length
    IDEA a printed chord chart on a music stand: lyrics, red chord names above, finger charts in the margin
    PICTURE the live chord sheet itself, with a column of fretboard diagrams that change as you transpose
-   COLOUR black stage, warm white lyrics, coral chord names, violet controls, deep purple header
-   TYPE Archivo 800 for titles, IBM Plex Sans for lyrics, Plex Mono for chord names
+   COLOUR vintage acoustic: rosewood ground, sunburst header, ivory text, amber chords, mother-of-pearl dots
+   TYPE Rye + Playfair Display for titles, IBM Plex Sans for lyrics, Plex Mono for chord names
    LAYOUT laptop: toolbar across, sheet left, sticky diagram column right; phone: toolbar, diagram strip, sheet */
-:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000000;--ink:#f3f1ec;--soft:#a3a1b4;--line:#2a2833;--panel:#121118;--ind:#170f2e;--indk:#ffffff;--red:#ff6b57;--ctl:#9d8cff;--gold:#ffc65c}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#1a0e07;--ink:#f6e9cc;--soft:#c9a77c;--line:#4a2e1a;--panel:#26150b;--ind:#2a1408;--indk:#fff4dc;--red:#ffb347;--ctl:#e0873a;--gold:#f3d28a}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+body{background:repeating-linear-gradient(92deg,#ffffff03 0 2px,transparent 2px 9px),repeating-linear-gradient(88deg,#00000022 0 1px,transparent 1px 23px),radial-gradient(ellipse at 50% -10%,#4a2410 0,#1a0e07 60%) fixed;background-color:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button,select,label,.ch,.dg figure{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .ib:active,.sync{font-size:14px;opacity:.85;white-space:nowrap}
 .sync.ok::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#5ee08a;margin-right:6px}
 .hbtn:active{transform:scale(.96)}
-header{background:linear-gradient(90deg,#1d1040,#0d0820);border-bottom:1px solid #2b2148;color:var(--indk);padding:max(14px,env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 14px max(4vw,16px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;position:relative;z-index:5}
-.brand{font:800 26px/1 Archivo,sans-serif;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
-.brand svg{width:26px;height:26px;color:var(--red)}
+header{background:radial-gradient(ellipse 60% 180% at 12% 50%,#f2b252 0,#d9792a 22%,#8a3a12 48%,#3a1608 75%,#1e0c05 100%);border-bottom:3px double #c9963f;box-shadow:0 6px 24px #0008;color:var(--indk);padding:max(14px,env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 14px max(4vw,16px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;position:relative;z-index:5}
+.brand{font:400 30px/1 Rye,Georgia,serif;letter-spacing:.02em;text-shadow:0 2px 0 #3a1608,0 0 18px #ffcf7a66;display:flex;align-items:center;gap:10px}
+.brand svg{width:40px;height:40px}
 .sr{flex:1 1 320px;position:relative;max-width:620px}
-.sr input{width:100%;height:46px;border-radius:10px;border:1px solid #3a3150;padding:0 14px 0 42px;font-size:16px;background:#0c0a14;color:#f3f1ec}
-.sr input::placeholder{color:#8c88a3}
+.sr input{width:100%;height:46px;border-radius:23px;border:2px solid #c9963f;padding:0 14px 0 42px;font-size:16px;background:#fff4dcee;color:#2a1408}
+.sr input::placeholder{color:#8a5a33}
 .sr input:focus{outline:3px solid var(--red);outline-offset:1px}
-.sr>svg{position:absolute;left:13px;top:13px;width:20px;height:20px;color:#9d8cff}
+.sr>svg{position:absolute;left:14px;top:13px;width:20px;height:20px;color:#8a3a12}
 .res{position:absolute;left:0;right:0;top:52px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0003;max-height:60vh;overflow:auto;display:none}
 .res.on{display:block}
 .res button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:none;border:0;padding:10px 14px;min-height:44px;cursor:pointer;border-bottom:1px solid var(--line)}
@@ -42,20 +42,20 @@ header{background:linear-gradient(90deg,#1d1040,#0d0820);border-bottom:1px solid
 .res small{color:var(--soft);white-space:nowrap}
 .res .none{padding:14px;color:var(--soft)}
 .res .none a{color:var(--ctl);font-weight:600}
-.hbtn{background:#ffffff1f;color:var(--indk);border:1px solid #ffffff40;border-radius:10px;height:46px;padding:0 16px;font-weight:600;cursor:pointer;white-space:nowrap}
+.hbtn{background:#1e0c05aa;color:var(--indk);border:1px solid #ffffff40;border-radius:10px;height:46px;padding:0 16px;font-weight:600;cursor:pointer;white-space:nowrap}
 
 main{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"top top" "sheet dia";gap:0 40px;padding:0 max(4vw,16px) 80px;max-width:1240px;margin:0 auto}
-.top{grid-area:top;padding:26px 0 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:3}
-h1{font:800 clamp(30px,4.4vw,46px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.top{grid-area:top;padding:26px 0 14px;border-bottom:2px solid #6b3f1f;position:sticky;top:0;background:#1a0e07f2;backdrop-filter:blur(6px);z-index:3}
+h1{font:900 clamp(32px,4.8vw,52px)/1.05 'Playfair Display',Georgia,serif;letter-spacing:0;color:var(--gold);text-shadow:0 2px 0 #000,0 0 22px #f3a24a44;margin:0;text-wrap:balance}
 .meta{color:var(--soft);margin:6px 0 14px;display:flex;flex-wrap:wrap;gap:4px 16px}
 .meta b{color:var(--ink);font-weight:600}
 .tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 .grp{display:flex;align-items:center;gap:6px}
 .grp>span{font-size:14px;color:var(--soft)}
-.ib{min-width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;padding:0 12px;white-space:nowrap}
+.ib{min-width:44px;height:44px;border-radius:22px;border:1px solid #7a4a24;background:linear-gradient(180deg,#3a2112,#24130a);box-shadow:inset 0 1px 0 #ffffff14;cursor:pointer;font-weight:600;padding:0 12px;white-space:nowrap}
 @media(hover:hover){.ib:hover{border-color:var(--ctl)}.hbtn:hover{background:#ffffff33}.res button:hover{background:var(--panel)}}
 .ib:focus-visible,select:focus-visible,.res button:focus-visible,.hbtn:focus-visible{outline:3px solid var(--ctl);outline-offset:2px}
-.ib.on{background:var(--ctl);color:#000;border-color:var(--ctl)}
+.ib.on{background:linear-gradient(180deg,#f2b252,#d9792a);color:#1e0c05;box-shadow:0 0 14px #f2b25288;border-color:var(--ctl)}
 .val{font:600 18px "IBM Plex Mono",monospace;min-width:3.2ch;text-align:center}
 select{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 8px;font-size:16px}
 input[type=range]{accent-color:var(--ctl);width:90px}
@@ -63,7 +63,7 @@ input[type=range]{accent-color:var(--ctl);width:90px}
 .ln{margin:0 0 .35em;line-height:1.25}
 .ln.nc{margin-bottom:.15em}
 .sg{display:inline-flex;flex-direction:column;vertical-align:bottom}
-.ch{font:600 .92em "IBM Plex Mono",monospace;color:var(--red);min-height:1.3em;padding-right:.5em;cursor:pointer;white-space:nowrap}
+.ch{font:600 .92em "IBM Plex Mono",monospace;color:var(--red);text-shadow:0 0 10px #ffb34755;min-height:1.3em;padding-right:.5em;cursor:pointer;white-space:nowrap}
 .ch:empty{cursor:auto}
 .ln.nc .ch{display:none}
 .co .sg{margin-right:.6em}
@@ -71,20 +71,20 @@ input[type=range]{accent-color:var(--ctl);width:90px}
 .ln.co{margin:.3em 0 0}
 .ly{white-space:pre-wrap}
 .ly:empty::after{content:'\00a0'}
-.hd{font:800 .8em Archivo,sans-serif;margin:1.3em 0 .4em;color:var(--gold)}
+.hd{font:400 .95em Rye,Georgia,serif;margin:1.4em 0 .4em;color:var(--gold);letter-spacing:.04em}
 .bl{height:.8em}
 .dia{grid-area:dia;padding-top:22px}
 .dbox{position:sticky;top:var(--stk,210px)}
-.dia h2{font:800 18px Archivo,sans-serif;margin:0 0 10px}
+.dia h2{font:400 18px Rye,Georgia,serif;color:var(--gold);margin:0 0 10px}
 .dg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .dg figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 4px 4px;text-align:center;cursor:pointer;transition:border-color .2s}
 .dg figure.hi{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
-.dg figure{background:linear-gradient(180deg,#16141f,#0d0c13)}
+.dg figure{background:linear-gradient(180deg,#3b2112,#1c0d05);border-color:#6b3f1f!important;box-shadow:0 4px 12px #0007}
 .dg figcaption{font:600 15px "IBM Plex Mono",monospace;color:var(--red)}
 .cd{width:100%;max-width:92px;display:block;margin:0 auto}
-.cd .s{stroke:#6f6b85;stroke-width:1}
-.cd .n{fill:var(--ink)}
-.cd .d{fill:var(--ctl)}
+.cd .s{stroke:#d9b779;stroke-width:1}
+.cd .n{fill:#f3e6c8}
+.cd .d{fill:#fff4dc;stroke:#c9963f;stroke-width:.8}
 .cd text{fill:var(--soft);font:10px "IBM Plex Sans",sans-serif}
 .note{font-size:14px;color:var(--soft);margin-top:14px}
 .pop{position:fixed;z-index:20;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px #0004;padding:10px 14px;text-align:center;display:none;width:160px}
@@ -100,7 +100,7 @@ input[type=range]{accent-color:var(--ctl);width:90px}
 .dlg input,.dlg textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:16px;background:var(--panel);margin-top:4px}
 .dlg textarea{min-height:260px;font:15px/1.4 "IBM Plex Mono",monospace;white-space:pre;overflow:auto}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:14px}
-.pri{background:var(--ctl);color:#000;border-color:var(--ctl)}
+.pri{background:linear-gradient(180deg,#f2b252,#d9792a);color:#1e0c05;border-color:var(--ctl)}
 .del{margin-right:auto;color:var(--red)}
 .fl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:12px;font-size:14px;color:var(--soft)}
 .fl input{position:absolute;opacity:0;width:1px;height:1px}
@@ -114,7 +114,7 @@ input[type=range]{accent-color:var(--ctl);width:90px}
 </head>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c5 0 8 3 8 7 0 6-5 13-8 13S4 15 4 9c0-4 3-7 8-7z"/></svg>FRETBOOK</div>
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#f3d28a"/><circle cx="20" cy="20" r="16.5" fill="none" stroke="#3a1608" stroke-width="2" stroke-dasharray="2 1.6"/><circle cx="20" cy="20" r="13.5" fill="none" stroke="#8a3a12" stroke-width="2"/><circle cx="20" cy="20" r="11" fill="#140803"/><g stroke="#f6e9cc" stroke-width=".8"><line x1="15" y1="4" x2="15" y2="36"/><line x1="18.3" y1="4" x2="18.3" y2="36"/><line x1="21.7" y1="4" x2="21.7" y2="36"/><line x1="25" y1="4" x2="25" y2="36"/></g></svg>FRETBOOK</div>
   <div class="sr">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
     <input id="q" type="search" placeholder="Search a song, artist or lyric" autocomplete="off" aria-label="Search songs">
@@ -350,8 +350,9 @@ $('lefty').onclick=()=>{lefty=st.lefty=!lefty;save();render()};
 $('copy').onclick=async e=>{const play=P.t-P.capo,k=keyOf(),fl=k?flatKey(tr(k,play)):false;let out=song.title+(song.artist?' - '+song.artist:'')+'\n\n';
  for(const l of parsed.lines){if(l.k==='b'){out+='\n';continue}if(l.k==='h'){out+='['+l.t+']\n';continue}let cl='',ly='';for(const s of l.segs){const n=s.c?nm(tr(s.c,play),fl):'';const w=Math.max(s.t.length,n?n.length+1:0);cl+=n.padEnd(w);ly+=s.t.padEnd(w)}out+=(l.segs.some(s=>s.c)?cl.trimEnd()+'\n':'')+(ly.trim()?ly.trimEnd()+'\n':'')}
  try{await navigator.clipboard.writeText(out);e.target.textContent='Copied'}catch(x){e.target.textContent='Copy blocked'}setTimeout(()=>e.target.textContent='Copy',1600)};
-let scr=0,acc=0;const loop=()=>{if(!scr)return;acc+=+$('spd').value*.18;if(acc>=1){const se=document.scrollingElement;const b=se.scrollTop;se.scrollTop+=Math.floor(acc);acc%=1;if(se.scrollTop===b&&se.scrollTop>0){scr=0;$('scr').classList.remove('on');return}}requestAnimationFrame(loop)};
-$('scr').onclick=()=>{scr=!scr;$('scr').classList.toggle('on',!!scr);if(scr)requestAnimationFrame(loop)};
+let scr=0,pos=0,lastT=0;const loop=t=>{if(!scr)return;const dt=lastT?Math.min(t-lastT,100):16;lastT=t;const se=document.scrollingElement||document.documentElement;pos+=(+$('spd').value)*dt*.012;window.scrollTo(0,pos);if(Math.ceil(window.scrollY+innerHeight)>=se.scrollHeight-2){scr=0;$('scr').classList.remove('on');$('scr').textContent='Auto-scroll';return}requestAnimationFrame(loop)};
+$('scr').onclick=()=>{scr=!scr;$('scr').classList.toggle('on',!!scr);$('scr').textContent=scr?'Stop scroll':'Auto-scroll';if(scr){pos=window.scrollY;lastT=0;requestAnimationFrame(loop)}};
+['wheel','touchstart'].forEach(ev=>addEventListener(ev,()=>{if(scr)pos=window.scrollY+1},{passive:true}));
 // chord popover + highlight
 const pop=$('pop');
 document.addEventListener('click',e=>{const t=e.target.closest('[data-c]');if(t&&t.classList.contains('ch')){const n=t.dataset.c,r=t.getBoundingClientRect();pop.innerHTML=`<b>${esc(n)}</b>${svg(shape(pc(n)))}`;pop.classList.add('on');pop.style.left=Math.max(8,Math.min(innerWidth-168,r.left-40))+'px';pop.style.top=(r.bottom+170>innerHeight?r.top-178:r.bottom+6)+'px';
