@@ -142,7 +142,8 @@ input[type=range]{accent-color:var(--ctl);width:90px}
 <div class="ov" id="uov"><form class="dlg" id="ufrm" style="width:min(420px,100%)">
   <h2>Unlock my songs</h2>
   <p>Your own song book is stored locked on this site. Enter its password once and this device remembers it.</p>
-  <label>Password<input id="upw" type="password" autocomplete="current-password" required></label>
+  <label>Password<input id="upw" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
+  <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:400"><input type="checkbox" id="ushow" style="width:20px;height:20px;margin:0"> Show password</label>
   <p id="umsg" style="margin:10px 0 0"></p>
   <div class="row"><button type="button" class="ib" id="uLock" hidden>Lock again</button><button type="button" class="ib" id="uCancel">Cancel</button><button class="ib pri">Unlock</button></div>
 </form></div>
@@ -407,8 +408,9 @@ async function unlock(pw){const r=await fetch('songs.enc.json',{cache:'no-cache'
 const uov=$('uov'),PWK='fretbook.pw';
 $('unl').onclick=()=>{if(BOOK.length){q.value='';search();res.innerHTML=BOOK.map((s,i)=>`<button type="button" data-id="${esc(s.id)}"><span>${esc(s.title)}</span><small>${esc(s.artist)} · my songs</small></button>`).join('')+'<button type="button" id="lockB"><span>Lock my songs on this device</span><small></small></button>';hits=BOOK.slice();res.classList.add('on');return}$('umsg').textContent='';$('uLock').hidden=true;uov.classList.add('on');setTimeout(()=>$('upw').focus(),30)};
 res.addEventListener('click',e=>{if(e.target.closest('#lockB')){try{localStorage.removeItem(PWK)}catch(x){}BOOK=[];$('unl').textContent='Unlock my songs';res.classList.remove('on');render()}});
+$('ushow').onchange=e=>{$('upw').type=e.target.checked?'text':'password'};
 $('uCancel').onclick=()=>uov.classList.remove('on');uov.addEventListener('click',e=>{if(e.target===uov)uov.classList.remove('on')});
-$('ufrm').addEventListener('submit',async e=>{e.preventDefault();const pw=$('upw').value;$('umsg').textContent='Unlocking…';try{await unlock(pw);try{localStorage.setItem(PWK,pw)}catch(x){}uov.classList.remove('on');$('upw').value='';const first=BOOK[0];if(first){st.cur=first.id;save();render()}}catch(x){$('umsg').textContent=x.message==='fetch'?'Could not load your songs. Check your connection.':'Wrong password. Try again.'}});
+$('ufrm').addEventListener('submit',async e=>{e.preventDefault();const pw=$('upw').value.trim().toLowerCase().replace(/[\s_–—]+/g,'-');$('umsg').textContent='Unlocking…';try{await unlock(pw);try{localStorage.setItem(PWK,pw)}catch(x){}uov.classList.remove('on');$('upw').value='';const first=BOOK[0];if(first){st.cur=first.id;save();render()}}catch(x){$('umsg').textContent=x.message==='fetch'?'Could not load your songs. Check your connection.':'Wrong password. Try again.'}});
 try{const pw=localStorage.getItem(PWK);if(pw)unlock(pw).catch(()=>{})}catch(x){}
 function cloudPut(){}function cloudDel(){}function pushPer(){}
 }
