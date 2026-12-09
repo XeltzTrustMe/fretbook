@@ -58,6 +58,7 @@ h1{font:900 clamp(32px,4.8vw,52px)/1.05 'Playfair Display',Georgia,serif;letter-
 @media(hover:hover){.ib:hover{border-color:var(--ctl)}.hbtn:hover{background:#ffffff33}.res button:hover{background:var(--panel)}}
 .ib:focus-visible,select:focus-visible,.res button:focus-visible,.hbtn:focus-visible{outline:3px solid var(--ctl);outline-offset:2px}
 .play{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:#1e0c05;background:linear-gradient(180deg,#ff5a4a,#c8241a)!important;border-color:#ff8a6a!important;color:#fff;box-shadow:0 0 14px #ff5a4a66}
+.yt{display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:var(--ink)}
 .ib.on{background:linear-gradient(180deg,#f2b252,#d9792a);color:#1e0c05;box-shadow:0 0 14px #f2b25288;border-color:var(--ctl)}
 .val{font:600 18px "IBM Plex Mono",monospace;min-width:3.2ch;text-align:center}
 select{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 8px;font-size:16px}
@@ -135,8 +136,8 @@ input[type=range]{accent-color:var(--ctl);width:90px}
       <div class="grp"><span>Transpose</span><button class="ib" id="tDn" aria-label="Transpose down">−</button><span class="val" id="tVal">0</span><button class="ib" id="tUp" aria-label="Transpose up">+</button></div>
       <div class="grp"><span>Capo</span><select id="capo" aria-label="Capo fret"></select></div>
       <div class="grp"><button class="ib" id="fDn" aria-label="Smaller text">A−</button><button class="ib" id="fUp" aria-label="Larger text">A+</button></div>
-      <div class="grp"><a class="ib play" id="play" target="_blank" rel="noopener" href="https://www.youtube.com/"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>Play</a><button class="ib" id="scr">Auto-scroll</button><button class="ib" id="sDn" aria-label="Scroll slower">−</button><span class="val" id="sVal" title="Scroll speed">3</span><button class="ib" id="sUp" aria-label="Scroll faster">+</button><input type="hidden" id="spd" value="3"></div>
-      <div class="grp"><button class="ib" id="lefty">Left-handed</button><button class="ib" id="copy">Copy</button><button class="ib" id="edit">Edit</button><button class="ib" id="reset">Reset</button></div>
+      <div class="grp"><button class="ib play" id="scr" title="Play: scroll the song automatically"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>Play</button><button class="ib" id="sDn" aria-label="Scroll slower">−</button><span class="val" id="sVal" title="Scroll speed">3</span><button class="ib" id="sUp" aria-label="Scroll faster">+</button><input type="hidden" id="spd" value="3"></div>
+      <div class="grp"><a class="ib yt" id="play" target="_blank" rel="noopener" href="https://www.youtube.com/"><svg viewBox="0 0 28 20" width="24" height="17" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0000"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>YouTube</a><button class="ib" id="lefty">Left-handed</button><button class="ib" id="copy">Copy</button><button class="ib" id="edit">Edit</button><button class="ib" id="reset">Reset</button></div>
     </div>
   </section>
   <article class="sheet" id="sheet"></article>
@@ -356,12 +357,12 @@ $('lefty').onclick=()=>{lefty=st.lefty=!lefty;save();render()};
 $('copy').onclick=async e=>{const play=P.t-P.capo,k=keyOf(),fl=k?flatKey(tr(k,play)):false;let out=song.title+(song.artist?' - '+song.artist:'')+'\n\n';
  for(const l of parsed.lines){if(l.k==='b'){out+='\n';continue}if(l.k==='h'){out+='['+l.t+']\n';continue}let cl='',ly='';for(const s of l.segs){const n=s.c?nm(tr(s.c,play),fl):'';const w=Math.max(s.t.length,n?n.length+1:0);cl+=n.padEnd(w);ly+=s.t.padEnd(w)}out+=(l.segs.some(s=>s.c)?cl.trimEnd()+'\n':'')+(ly.trim()?ly.trimEnd()+'\n':'')}
  try{await navigator.clipboard.writeText(out);e.target.textContent='Copied'}catch(x){e.target.textContent='Copy blocked'}setTimeout(()=>e.target.textContent='Copy',1600)};
-let scr=0,pos=0,lastT=0;const loop=t=>{if(!scr)return;const dt=lastT?Math.min(t-lastT,100):16;lastT=t;const se=document.scrollingElement||document.documentElement;pos+=(+$('spd').value)*dt*.012;window.scrollTo(0,pos);if(Math.ceil(window.scrollY+innerHeight)>=se.scrollHeight-2){scr=0;$('scr').classList.remove('on');$('scr').textContent='Auto-scroll';return}requestAnimationFrame(loop)};
+let scr=0,pos=0,lastT=0;const loop=t=>{if(!scr)return;const dt=lastT?Math.min(t-lastT,100):16;lastT=t;const se=document.scrollingElement||document.documentElement;pos+=(+$('spd').value)*dt*.012;window.scrollTo(0,pos);if(Math.ceil(window.scrollY+innerHeight)>=se.scrollHeight-2){scr=0;$('scr').classList.remove('on');scrLabel();return}requestAnimationFrame(loop)};
 const setSpd=v=>{v=Math.max(1,Math.min(10,v));$('spd').value=v;$('sVal').textContent=v;st.spd=v;save()};setSpd(+st.spd||3);
 $('sDn').onclick=()=>setSpd(+$('spd').value-1);$('sUp').onclick=()=>setSpd(+$('spd').value+1);
-$('play').addEventListener('click',()=>{if(!scr)$('scr').click()});
-$('scr').onclick=()=>{scr=!scr;$('scr').classList.toggle('on',!!scr);$('scr').textContent=scr?'Stop scroll':'Auto-scroll';if(scr){pos=window.scrollY;lastT=0;requestAnimationFrame(loop)}};
-['wheel','touchstart'].forEach(ev=>addEventListener(ev,()=>{if(scr)pos=window.scrollY+1},{passive:true}));
+const PL='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>',PA='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg>';const scrLabel=()=>{$('scr').innerHTML=scr?PA+'Pause':PL+'Play'};const stopScr=()=>{if(!scr)return;scr=0;$('scr').classList.remove('on');scrLabel()};
+$('scr').onclick=()=>{scr=!scr;$('scr').classList.toggle('on',!!scr);scrLabel();if(scr){pos=window.scrollY;lastT=0;requestAnimationFrame(loop)}};
+['wheel','touchstart','mousedown'].forEach(ev=>addEventListener(ev,e=>{if(scr&&!(e.target.closest&&e.target.closest('#scr,#sUp,#sDn')))stopScr()},{passive:true}));addEventListener('keydown',e=>{if(scr&&/^(Arrow|Page|Home|End| )/.test(e.key)&&e.target.tagName!=='INPUT')stopScr()});
 // chord popover + highlight
 const pop=$('pop');
 document.addEventListener('click',e=>{const t=e.target.closest('[data-c]');if(t&&t.classList.contains('ch')){const n=t.dataset.c,r=t.getBoundingClientRect();pop.innerHTML=`<b>${esc(n)}</b>${svg(shape(pc(n)))}`;pop.classList.add('on');pop.style.left=Math.max(8,Math.min(innerWidth-168,r.left-40))+'px';pop.style.top=(r.bottom+170>innerHeight?r.top-178:r.bottom+6)+'px';
