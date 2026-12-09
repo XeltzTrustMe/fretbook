@@ -47,7 +47,7 @@ header{background:radial-gradient(ellipse 60% 180% at 12% 50%,#f2b252 0,#d9792a 
 .hbtn{background:#1e0c05aa;color:var(--indk);border:1px solid #ffffff40;border-radius:10px;height:46px;padding:0 16px;font-weight:600;cursor:pointer;white-space:nowrap}
 
 main{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"top top" "sheet dia";gap:0 40px;padding:0 max(4vw,16px) 80px;max-width:1240px;margin:0 auto}
-.top{grid-area:top;padding:26px 0 14px;border-bottom:2px solid #6b3f1f;position:sticky;top:0;background:#1a0e07f2;backdrop-filter:blur(6px);z-index:3}
+.top{grid-area:top;padding:26px 0 14px;border-bottom:2px solid #6b3f1f;position:sticky;top:var(--hh,0px);background:#1a0e07f2;backdrop-filter:blur(6px);z-index:3}
 h1{font:900 clamp(32px,4.8vw,52px)/1.05 'Playfair Display',Georgia,serif;letter-spacing:0;color:var(--gold);text-shadow:0 2px 0 #000,0 0 22px #f3a24a44;margin:0;text-wrap:balance}
 .meta{color:var(--soft);margin:6px 0 14px;display:flex;flex-wrap:wrap;gap:4px 16px}
 .meta b{color:var(--ink);font-weight:600}
@@ -109,6 +109,7 @@ input[type=range]{accent-color:var(--ctl);width:90px}
 .fl input{position:absolute;opacity:0;width:1px;height:1px}
 .dlg label.up{display:inline-flex;align-items:center;cursor:pointer;color:var(--ink)}
 .fl input:focus-visible+span,.fl:focus-within .up{outline:3px solid var(--ctl);outline-offset:2px}
+@media(min-width:861px){header{position:sticky;top:0}}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "dia" "sheet";gap:0}.dbox{position:static}.dia h2{display:none}.dg{display:flex;overflow-x:auto;gap:8px;padding-bottom:6px;scroll-snap-type:x mandatory}.dg figure{flex:0 0 84px;scroll-snap-align:start}.note{display:none}.top{position:static}}
 @media(min-width:601px) and (max-width:860px){.dg figure{flex-basis:104px}.sheet{font-size:var(--fs,19px)}}
 @media(max-width:600px){.f2{grid-template-columns:minmax(0,1fr)}.tools{gap:8px 12px}.hide-s{display:none}header{gap:10px}}
@@ -134,7 +135,7 @@ input[type=range]{accent-color:var(--ctl);width:90px}
       <div class="grp"><span>Transpose</span><button class="ib" id="tDn" aria-label="Transpose down">−</button><span class="val" id="tVal">0</span><button class="ib" id="tUp" aria-label="Transpose up">+</button></div>
       <div class="grp"><span>Capo</span><select id="capo" aria-label="Capo fret"></select></div>
       <div class="grp"><button class="ib" id="fDn" aria-label="Smaller text">A−</button><button class="ib" id="fUp" aria-label="Larger text">A+</button></div>
-      <div class="grp"><a class="ib play" id="play" target="_blank" rel="noopener" href="https://www.youtube.com/"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>Play</a><button class="ib" id="scr">Auto-scroll</button><input type="range" id="spd" min="1" max="10" value="3" aria-label="Scroll speed" class="hide-s"></div>
+      <div class="grp"><a class="ib play" id="play" target="_blank" rel="noopener" href="https://www.youtube.com/"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>Play</a><button class="ib" id="scr">Auto-scroll</button><button class="ib" id="sDn" aria-label="Scroll slower">−</button><span class="val" id="sVal" title="Scroll speed">3</span><button class="ib" id="sUp" aria-label="Scroll faster">+</button><input type="hidden" id="spd" value="3"></div>
       <div class="grp"><button class="ib" id="lefty">Left-handed</button><button class="ib" id="copy">Copy</button><button class="ib" id="edit">Edit</button><button class="ib" id="reset">Reset</button></div>
     </div>
   </section>
@@ -340,7 +341,8 @@ function render(){song=byId(st.cur);parsed=parse(song.text);P=per();
  $('sheet').innerHTML=h;
  $('dg').innerHTML=used.map(n=>`<figure data-c="${esc(n)}"><figcaption>${esc(n)}</figcaption>${svg(shape(pc(n)))}</figure>`).join('')||'<p class="note">No chords found in this song.</p>';
  $('edit').hidden=!song.mine;{const y=String(song.yt||'');$('play').href=/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(y)?y:'https://www.youtube.com/results?search_query='+encodeURIComponent(song.title+' '+(song.artist&&!/traditional|hymn|spiritual/i.test(song.artist)?song.artist:'')+' song');$('play').title='Play '+song.title+' on YouTube and start scrolling'}$('lefty').classList.toggle('on',lefty);
- requestAnimationFrame(()=>document.documentElement.style.setProperty('--stk',(document.querySelector('.top').offsetHeight+16)+'px'))}
+ requestAnimationFrame(()=>{const de=document.documentElement,hh=innerWidth>860?document.querySelector('header').offsetHeight:0;de.style.setProperty('--hh',hh+'px');de.style.setProperty('--stk',(hh+document.querySelector('.top').offsetHeight+16)+'px')})}
+addEventListener('resize',()=>{const de=document.documentElement,hh=innerWidth>860?document.querySelector('header').offsetHeight:0;de.style.setProperty('--hh',hh+'px');de.style.setProperty('--stk',(hh+document.querySelector('.top').offsetHeight+16)+'px')});
 // ---------- controls ----------
 for(let i=0;i<=9;i++)$('capo').insertAdjacentHTML('beforeend',`<option value="${i}">${i?'Fret '+i:'None'}</option>`);
 const bump=f=>{f(per());save();render();pushPer()};
@@ -355,6 +357,8 @@ $('copy').onclick=async e=>{const play=P.t-P.capo,k=keyOf(),fl=k?flatKey(tr(k,pl
  for(const l of parsed.lines){if(l.k==='b'){out+='\n';continue}if(l.k==='h'){out+='['+l.t+']\n';continue}let cl='',ly='';for(const s of l.segs){const n=s.c?nm(tr(s.c,play),fl):'';const w=Math.max(s.t.length,n?n.length+1:0);cl+=n.padEnd(w);ly+=s.t.padEnd(w)}out+=(l.segs.some(s=>s.c)?cl.trimEnd()+'\n':'')+(ly.trim()?ly.trimEnd()+'\n':'')}
  try{await navigator.clipboard.writeText(out);e.target.textContent='Copied'}catch(x){e.target.textContent='Copy blocked'}setTimeout(()=>e.target.textContent='Copy',1600)};
 let scr=0,pos=0,lastT=0;const loop=t=>{if(!scr)return;const dt=lastT?Math.min(t-lastT,100):16;lastT=t;const se=document.scrollingElement||document.documentElement;pos+=(+$('spd').value)*dt*.012;window.scrollTo(0,pos);if(Math.ceil(window.scrollY+innerHeight)>=se.scrollHeight-2){scr=0;$('scr').classList.remove('on');$('scr').textContent='Auto-scroll';return}requestAnimationFrame(loop)};
+const setSpd=v=>{v=Math.max(1,Math.min(10,v));$('spd').value=v;$('sVal').textContent=v;st.spd=v;save()};setSpd(+st.spd||3);
+$('sDn').onclick=()=>setSpd(+$('spd').value-1);$('sUp').onclick=()=>setSpd(+$('spd').value+1);
 $('play').addEventListener('click',()=>{if(!scr)$('scr').click()});
 $('scr').onclick=()=>{scr=!scr;$('scr').classList.toggle('on',!!scr);$('scr').textContent=scr?'Stop scroll':'Auto-scroll';if(scr){pos=window.scrollY;lastT=0;requestAnimationFrame(loop)}};
 ['wheel','touchstart'].forEach(ev=>addEventListener(ev,()=>{if(scr)pos=window.scrollY+1},{passive:true}));
