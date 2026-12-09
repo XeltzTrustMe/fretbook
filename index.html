@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#170f2e">
+<title>FRETBOOK</title>
+<meta name="claude:search" content="A guitar chord songbook app: search a song, read its chords above the lyrics, transpose up or down, set a capo, and see a fretboard diagram for every chord. Paste chord sheets or open Word and text files to add songs. Works on phones, tablets such as iPad, and desktop. Looks like a clean printed chord chart with red chord names and small finger charts, similar to a chord sheet or tab viewer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=IBM+Plex+Mono:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for a guitarist mid-practice: clear, quick, legible at arm's length
+   IDEA a printed chord chart on a music stand: lyrics, red chord names above, finger charts in the margin
+   PICTURE the live chord sheet itself, with a column of fretboard diagrams that change as you transpose
+   COLOUR black stage, warm white lyrics, coral chord names, violet controls, deep purple header
+   TYPE Archivo 800 for titles, IBM Plex Sans for lyrics, Plex Mono for chord names
+   LAYOUT laptop: toolbar across, sheet left, sticky diagram column right; phone: toolbar, diagram strip, sheet */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000000;--ink:#f3f1ec;--soft:#a3a1b4;--line:#2a2833;--panel:#121118;--ind:#170f2e;--indk:#ffffff;--red:#ff6b57;--ctl:#9d8cff;--gold:#ffc65c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,select,label,.ch,.dg figure{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ib:active,.sync{font-size:14px;opacity:.85;white-space:nowrap}
+.sync.ok::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#5ee08a;margin-right:6px}
+.hbtn:active{transform:scale(.96)}
+header{background:linear-gradient(90deg,#1d1040,#0d0820);border-bottom:1px solid #2b2148;color:var(--indk);padding:max(14px,env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 14px max(4vw,16px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;position:relative;z-index:5}
+.brand{font:800 26px/1 Archivo,sans-serif;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.brand svg{width:26px;height:26px;color:var(--red)}
+.sr{flex:1 1 320px;position:relative;max-width:620px}
+.sr input{width:100%;height:46px;border-radius:10px;border:1px solid #3a3150;padding:0 14px 0 42px;font-size:16px;background:#0c0a14;color:#f3f1ec}
+.sr input::placeholder{color:#8c88a3}
+.sr input:focus{outline:3px solid var(--red);outline-offset:1px}
+.sr>svg{position:absolute;left:13px;top:13px;width:20px;height:20px;color:#9d8cff}
+.res{position:absolute;left:0;right:0;top:52px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0003;max-height:60vh;overflow:auto;display:none}
+.res.on{display:block}
+.res button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:none;border:0;padding:10px 14px;min-height:44px;cursor:pointer;border-bottom:1px solid var(--line)}
+.res button.hi{background:var(--panel)}
+.res small{color:var(--soft);white-space:nowrap}
+.res .none{padding:14px;color:var(--soft)}
+.res .none a{color:var(--ctl);font-weight:600}
+.hbtn{background:#ffffff1f;color:var(--indk);border:1px solid #ffffff40;border-radius:10px;height:46px;padding:0 16px;font-weight:600;cursor:pointer;white-space:nowrap}
+
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"top top" "sheet dia";gap:0 40px;padding:0 max(4vw,16px) 80px;max-width:1240px;margin:0 auto}
+.top{grid-area:top;padding:26px 0 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:3}
+h1{font:800 clamp(30px,4.4vw,46px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.meta{color:var(--soft);margin:6px 0 14px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.meta b{color:var(--ink);font-weight:600}
+.tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.grp{display:flex;align-items:center;gap:6px}
+.grp>span{font-size:14px;color:var(--soft)}
+.ib{min-width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;padding:0 12px;white-space:nowrap}
+@media(hover:hover){.ib:hover{border-color:var(--ctl)}.hbtn:hover{background:#ffffff33}.res button:hover{background:var(--panel)}}
+.ib:focus-visible,select:focus-visible,.res button:focus-visible,.hbtn:focus-visible{outline:3px solid var(--ctl);outline-offset:2px}
+.ib.on{background:var(--ctl);color:#000;border-color:var(--ctl)}
+.val{font:600 18px "IBM Plex Mono",monospace;min-width:3.2ch;text-align:center}
+select{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 8px;font-size:16px}
+input[type=range]{accent-color:var(--ctl);width:90px}
+.sheet{grid-area:sheet;padding-top:22px;font-size:var(--fs,17px)}
+.ln{margin:0 0 .35em;line-height:1.25}
+.ln.nc{margin-bottom:.15em}
+.sg{display:inline-flex;flex-direction:column;vertical-align:bottom}
+.ch{font:600 .92em "IBM Plex Mono",monospace;color:var(--red);min-height:1.3em;padding-right:.5em;cursor:pointer;white-space:nowrap}
+.ch:empty{cursor:auto}
+.ln.nc .ch{display:none}
+.co .sg{margin-right:.6em}
+.co .ly{display:none}
+.ln.co{margin:.3em 0 0}
+.ly{white-space:pre-wrap}
+.ly:empty::after{content:'\00a0'}
+.hd{font:800 .8em Archivo,sans-serif;margin:1.3em 0 .4em;color:var(--gold)}
+.bl{height:.8em}
+.dia{grid-area:dia;padding-top:22px}
+.dbox{position:sticky;top:var(--stk,210px)}
+.dia h2{font:800 18px Archivo,sans-serif;margin:0 0 10px}
+.dg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dg figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 4px 4px;text-align:center;cursor:pointer;transition:border-color .2s}
+.dg figure.hi{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.dg figure{background:linear-gradient(180deg,#16141f,#0d0c13)}
+.dg figcaption{font:600 15px "IBM Plex Mono",monospace;color:var(--red)}
+.cd{width:100%;max-width:92px;display:block;margin:0 auto}
+.cd .s{stroke:#6f6b85;stroke-width:1}
+.cd .n{fill:var(--ink)}
+.cd .d{fill:var(--ctl)}
+.cd text{fill:var(--soft);font:10px "IBM Plex Sans",sans-serif}
+.note{font-size:14px;color:var(--soft);margin-top:14px}
+.pop{position:fixed;z-index:20;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px #0004;padding:10px 14px;text-align:center;display:none;width:160px}
+.pop.on{display:block}
+.pop b{font:600 20px "IBM Plex Mono",monospace;color:var(--red)}
+.ov{position:fixed;inset:0;background:#0008;z-index:30;display:none;align-items:center;justify-content:center;padding:16px}
+.ov.on{display:flex}
+.dlg{background:var(--bg);border-radius:14px;padding:22px;width:min(720px,100%);max-height:calc(100% - 32px);overflow:auto}
+.dlg h2{font:800 24px Archivo,sans-serif;margin:0 0 6px}
+.dlg p{color:var(--soft);margin:0 0 14px;font-size:15px}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
+.dlg label{font-size:14px;font-weight:600;display:block}
+.dlg input,.dlg textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:16px;background:var(--panel);margin-top:4px}
+.dlg textarea{min-height:260px;font:15px/1.4 "IBM Plex Mono",monospace;white-space:pre;overflow:auto}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:14px}
+.pri{background:var(--ctl);color:#000;border-color:var(--ctl)}
+.del{margin-right:auto;color:var(--red)}
+.fl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:12px;font-size:14px;color:var(--soft)}
+.fl input{position:absolute;opacity:0;width:1px;height:1px}
+.dlg label.up{display:inline-flex;align-items:center;cursor:pointer;color:var(--ink)}
+.fl input:focus-visible+span,.fl:focus-within .up{outline:3px solid var(--ctl);outline-offset:2px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "dia" "sheet";gap:0}.dbox{position:static}.dia h2{display:none}.dg{display:flex;overflow-x:auto;gap:8px;padding-bottom:6px;scroll-snap-type:x mandatory}.dg figure{flex:0 0 84px;scroll-snap-align:start}.note{display:none}.top{position:static}}
+@media(min-width:601px) and (max-width:860px){.dg figure{flex-basis:104px}.sheet{font-size:var(--fs,19px)}}
+@media(max-width:600px){.f2{grid-template-columns:minmax(0,1fr)}.tools{gap:8px 12px}.hide-s{display:none}header{gap:10px}}
+@media(prefers-reduced-motion:reduce){.dg figure{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c5 0 8 3 8 7 0 6-5 13-8 13S4 15 4 9c0-4 3-7 8-7z"/></svg>FRETBOOK</div>
+  <div class="sr">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <input id="q" type="search" placeholder="Search a song, artist or lyric" autocomplete="off" aria-label="Search songs">
+    <div class="res" id="res" role="listbox"></div>
+  </div>
+  <button class="hbtn" id="addBtn">+ Add a song</button>
+  <span class="sync" id="sync">Songs save on this device</span>
+</header>
+<main>
+  <section class="top">
+    <h1 id="title">Song</h1>
+    <div class="meta" id="meta"></div>
+    <div class="tools">
+      <div class="grp"><span>Transpose</span><button class="ib" id="tDn" aria-label="Transpose down">−</button><span class="val" id="tVal">0</span><button class="ib" id="tUp" aria-label="Transpose up">+</button></div>
+      <div class="grp"><span>Capo</span><select id="capo" aria-label="Capo fret"></select></div>
+      <div class="grp"><button class="ib" id="fDn" aria-label="Smaller text">A−</button><button class="ib" id="fUp" aria-label="Larger text">A+</button></div>
+      <div class="grp"><button class="ib" id="scr">Auto-scroll</button><input type="range" id="spd" min="1" max="10" value="3" aria-label="Scroll speed" class="hide-s"></div>
+      <div class="grp"><button class="ib" id="lefty">Left-handed</button><button class="ib" id="copy">Copy</button><button class="ib" id="edit">Edit</button><button class="ib" id="reset">Reset</button></div>
+    </div>
+  </section>
+  <article class="sheet" id="sheet"></article>
+  <aside class="dia"><div class="dbox"><h2>Chords in this song</h2><div class="dg" id="dg"></div><p class="note">Tap any chord name in the song to see its shape. Diagrams show the shape you play, so they follow the capo.</p></div></aside>
+</main>
+<div class="pop" id="pop"></div>
+<div class="ov" id="ov"><form class="dlg" id="frm">
+  <h2 id="dlgT">Add a song</h2>
+  <p>Paste a chord sheet from any site or book. Chords written above the lyrics and ChordPro like <code>[Am]There is a [C]house</code> both work.</p>
+  <div class="f2"><label>Title<input id="fTitle" required></label><label>Artist<input id="fArtist"></label></div>
+  <div class="fl"><label class="ib up" for="fFile">Open a file</label><input type="file" id="fFile" accept=".docx,.txt,.pro,.cho,.chopro,.chordpro,text/plain"><span id="fMsg">Word (.docx), text or ChordPro files</span></div>
+  <label>Chords and lyrics<textarea id="fText" required spellcheck="false" placeholder="Am        C        D
+There is a house in New Orleans"></textarea></label>
+  <div class="row"><button type="button" class="ib del" id="fDel" hidden>Delete song</button><button type="button" class="ib" id="fCancel">Cancel</button><button class="ib pri">Save song</button></div>
+</form></div>
+<script>
+{
+const SH=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],FL=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const NI={C:0,'B#':0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,Fb:4,F:5,'E#':5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11,Cb:11};
+const CRE=/^([A-G])([#b]?)((?:maj|min|dim|aug|sus|add|m|M|ø|°|Δ|\+|-|\d|b|#|\(|\))*)(?:\/([A-G])([#b]?))?$/;
+const md=x=>((x%12)+12)%12;
+const pc=s=>{const m=CRE.exec(s);return m?{r:NI[m[1]+m[2]],q:m[3],b:m[4]?NI[m[4]+m[5]]:null,s}:null};
+const tr=(c,n)=>!md(n)?c:({r:md(c.r+n),q:c.q,b:c.b==null?null:md(c.b+n)});
+const nm=(c,f)=>{if(c.s)return c.s;const N=f?FL:SH;return N[c.r]+c.q+(c.b==null?'':'/'+N[c.b])};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function nq(q){q=q.replace(/[()]/g,'');const M={'':'maj',maj:'maj',M:'maj',m:'m',min:'m','-':'m','7':'7',m7:'m7',min7:'m7','-7':'m7',maj7:'maj7',M7:'maj7','Δ':'maj7','Δ7':'maj7',sus:'sus4',sus4:'sus4',sus2:'sus2',dim:'dim','°':'dim',dim7:'dim7','°7':'dim7',m7b5:'m7b5','ø':'m7b5','ø7':'m7b5','m7-5':'m7b5',aug:'aug','+':'aug','6':'6',m6:'m6',add9:'add9',add2:'add9','2':'add9','9':'9','7sus4':'7sus4','7sus':'7sus4','5':'5'};
+ if(q in M)return M[q];if(/^m(in)?(9|11|13)/.test(q))return 'm7';if(/^(maj|M)/.test(q))return 'maj7';if(/^(7|9|11|13)/.test(q))return '7';if(/^m(?!aj)/.test(q))return 'm';if(/^sus/.test(q))return 'sus4';return 'maj'}
+const OPEN={C:{maj:'x32010','7':'x32310',maj7:'x32000',add9:'x32030',sus4:'x33011'},D:{maj:'xx0232',m:'xx0231','7':'xx0212',m7:'xx0211',maj7:'xx0222',sus2:'xx0230',sus4:'xx0233'},E:{maj:'022100',m:'022000','7':'020100',m7:'020000',maj7:'021100',sus4:'022200','5':'022xxx'},G:{maj:'320003','7':'320001',maj7:'320002','6':'320000'},A:{maj:'x02220',m:'x02210','7':'x02020',m7:'x02010',maj7:'x02120',sus2:'x02200',sus4:'x02230','6':'x02222'},B:{'7':'x21202'},F:{maj7:'xx3210'}};
+const TE={maj:'022100',m:'022000','7':'020100',m7:'020000',maj7:'021100',sus4:'022200','6':'022120',m6:'022020',aug:'032110',add9:'024100','9':'020102','7sus4':'020200','5':'022xxx'};
+const TA={maj:'x02220',m:'x02210','7':'x02020',m7:'x02010',maj7:'x02120',sus2:'x02200',sus4:'x02230','6':'x02222',m6:'x02212',dim:'x0121x',m7b5:'x0101x',dim7:'x01212',aug:'x03221',add9:'x02420','9':'x02423','7sus4':'x02030','5':'x022xx'};
+const ps=s=>[...s].map(ch=>ch==='x'?-1:+ch);
+function shape(c){const q=nq(c.q),o=OPEN[SH[c.r]];if(o&&o[q])return ps(o[q]);
+ const cs=[];if(TE[q])cs.push({t:TE[q],f:md(c.r-4)});if(TA[q])cs.push({t:TA[q],f:md(c.r-9)});cs.sort((a,b)=>a.f-b.f);const k=cs[0];return ps(k.t).map(v=>v<0?-1:v+k.f)}
+let lefty=false;
+function svg(fr){const f=lefty?fr.slice().reverse():fr,pos=f.filter(x=>x>0),mx=Math.max(0,...pos),mn=pos.length?Math.min(...pos):1,base=mx<=4?1:mn,X=i=>20+i*12,Y=v=>24+(v-base+.5)*17;
+ let s='<svg class="cd" viewBox="-8 0 100 114" role="img">';
+ for(let i=0;i<6;i++)s+=`<line class="s" x1="${X(i)}" x2="${X(i)}" y1="24" y2="109"/>`;
+ for(let j=0;j<6;j++)s+=`<line class="s" x1="20" x2="80" y1="${24+j*17}" y2="${24+j*17}"/>`;
+ s+=base===1?'<rect class="n" x="19" y="21" width="62" height="4" rx="1"/>':`<text x="-7" y="${24+8.5+4}">${base}fr</text>`;
+ if(pos.length){const at=f.map((v,i)=>v===mn?i:-1).filter(i=>i>=0);if(at.length>1&&!f.includes(0)&&f.find(v=>v>0)===mn){const a=at[0],b=at[at.length-1];if(f.slice(a,b+1).every(v=>v>=mn))s+=`<rect class="d" x="${X(a)-5}" y="${Y(mn)-5}" width="${X(b)-X(a)+10}" height="10" rx="5"/>`}}
+ f.forEach((v,i)=>{if(v<0)s+=`<text x="${X(i)-3.5}" y="17">×</text>`;else if(v===0)s+=`<circle cx="${X(i)}" cy="13" r="3.6" fill="none" stroke="currentColor" class="s"/>`;else s+=`<circle class="d" cx="${X(i)}" cy="${Y(v)}" r="5.4"/>`});
+ return s+'</svg>'}
+// ---------- parsing ----------
+const IGN=/^(\||\|\||\/|-+|\(?x\d+\)?|\(?\d+x\)?|N\.?C\.?|\*|%|:)$/i;
+const HDR=/^\s*(verse|chorus|bridge|intro|outro|pre-?chorus|solo|interlude|instrumental|refrain|ending|coda|hook|tag|break)\b[\s\d]*:?\s*$/i;
+function chordCols(L){if(!L.trim())return null;const cols=[];let lab=null,m;const re=/\S+/g;let first=true;
+ while(m=re.exec(L)){const t=m[0];if(first&&/^[A-Za-z-]+\d*:$/.test(t)&&!pc(t.slice(0,-1))){lab=t.slice(0,-1);first=false;continue}first=false;if(IGN.test(t))continue;const c=pc(t.replace(/-{2,}.*$/,'').replace(/[()*]/g,'').replace(/^\||\|$/g,''));if(!c)return null;cols.push({col:m.index,c})}
+ return cols.length?{cols,lab}:null}
+const hasCP=L=>{const r=/\[([^\]]+)\]/g;let m;while(m=r.exec(L))if(pc(m[1]))return true;return false};
+function parse(text){const out=[],meta={},L=text.replace(/\r/g,'').split('\n');
+ for(let i=0;i<L.length;i++){const l=L[i];let m;
+  if(m=/^\s*\{(\w+)(?::\s*(.*?))?\s*\}\s*$/.exec(l)){const k=m[1].toLowerCase(),v=m[2]||'';if(k==='t'||k==='title')meta.title=v;else if(k==='st'||k==='artist'||k==='subtitle')meta.artist=v;else if(k==='key')meta.key=v;else if(/^(c|comment|ci|cb)$/.test(k))out.push({k:'h',t:v});else if(/^(soc|start_of_chorus)$/.test(k))out.push({k:'h',t:v||'Chorus'});else if(/^(sov|start_of_verse)$/.test(k)&&v)out.push({k:'h',t:v});continue}
+  if(!l.trim()){out.push({k:'b'});continue}
+  if((m=/^\s*\[([^\]]+)\]\s*:?\s*$/.exec(l))&&!pc(m[1])){out.push({k:'h',t:m[1]});continue}
+  if(HDR.test(l)){out.push({k:'h',t:l.trim().replace(/:$/,'')});continue}
+  if(hasCP(l)){const parts=l.split(/\[([^\]]+)\]/),segs=[];if(parts[0])segs.push({c:null,t:parts[0]});for(let j=1;j<parts.length;j+=2){const c=pc(parts[j]);if(c)segs.push({c,t:parts[j+1]||''});else{const p=segs[segs.length-1];const t=parts[j+1]||'';if(p)p.t+=t;else segs.push({c:null,t})}}out.push({k:'l',segs});continue}
+  const cc=chordCols(l);
+  if(cc){if(cc.lab)out.push({k:'h',t:cc.lab});const nx=L[i+1];
+   const tight=cc.cols.length>1&&cc.cols[0].col===0&&cc.cols.every((x,j)=>!j||x.col-cc.cols[j-1].col<=nm(cc.cols[j-1].c).length+1);
+   if(!cc.lab&&!tight&&nx!=null&&nx.trim()&&!chordCols(nx)&&!HDR.test(nx)&&!hasCP(nx)&&!/^\s*[\[{]/.test(nx)){const segs=[],c=cc.cols;if(c[0].col>0&&nx.slice(0,c[0].col).trim())segs.push({c:null,t:nx.slice(0,c[0].col)});c.forEach((x,j)=>segs.push({c:x.c,t:nx.slice(j===0&&!nx.slice(0,x.col).trim()?0:x.col,j+1<c.length?c[j+1].col:undefined)}));out.push({k:'l',segs});i++}
+   else out.push({k:'l',co:1,segs:cc.cols.map(x=>({c:x.c,t:''}))});continue}
+  out.push({k:'l',segs:[{c:null,t:l}]})}
+ return{lines:out,meta}}
+// ---------- songs (traditional / public domain) ----------
+const LIB=[
+{id:'rising-sun',title:'House of the Rising Sun',artist:'Traditional',text:`[Verse 1]
+There [Am]is a [C]house in [D]New Orl[F]eans
+They [Am]call the [C]Rising [E]Sun
+And it's [Am]been the [C]ruin of [D]many a poor [F]boy
+And [Am]God, I [E]know I'm [Am]one [E]
+
+[Verse 2]
+My [Am]mother [C]was a [D]tailor [F]
+She [Am]sewed my [C]new blue [E]jeans
+My [Am]father [C]was a [D]gambling [F]man
+Down [Am]in New [E]Orle[Am]ans [E]`},
+{id:'amazing-grace',title:'Amazing Grace',artist:'John Newton (hymn)',text:`[Verse 1]
+A[G]mazing [G7]grace, how [C]sweet the [G]sound
+That saved a wretch like [D]me [D7]
+I [G]once was [G7]lost, but [C]now am [G]found
+Was [Em]blind, but [D]now I [G]see
+
+[Verse 2]
+'Twas [G]grace that [G7]taught my [C]heart to [G]fear
+And grace my fears re[D]lieved [D7]
+How [G]precious [G7]did that [C]grace ap[G]pear
+The [Em]hour I [D]first be[G]lieved`},
+{id:'scarborough',title:'Scarborough Fair',artist:'Traditional',text:`[Am]Are you going to [G]Scarborough [Am]Fair?
+[C]Parsley, [Am]sage, [D]rosemary and [Am]thyme
+Re[C]member [G]me to one who lives [Em]there [D]
+[Am]She once was a [G]true love of [Am]mine
+
+[Am]Tell her to make me a [G]cambric [Am]shirt
+[C]Parsley, [Am]sage, [D]rosemary and [Am]thyme
+With[C]out no [G]seams nor needle[Em]work [D]
+[Am]Then she'll be a [G]true love of [Am]mine`},
+{id:'auld-lang-syne',title:'Auld Lang Syne',artist:'Robert Burns',text:`[Verse]
+Should [D]auld acquaintance [A7]be forgot
+And [D]never brought to [G]mind?
+Should [D]auld acquaintance [A7]be forgot
+And [G]days of [A7]auld lang [D]syne
+
+[Chorus]
+For [D]auld lang [A7]syne, my dear
+For [D]auld lang [G]syne
+We'll [D]tak a cup o' [A7]kindness yet
+For [G]days of [A7]auld lang [D]syne`},
+{id:'susanna',title:'Oh! Susanna',artist:'Stephen Foster',text:`[Verse]
+I [C]come from Alabama with my [G7]banjo on my knee
+I'm [C]going to Louisiana, my [G7]true love for to [C]see
+
+[Chorus]
+[F]Oh, Su[F]sanna, [C]oh don't you cry for [G7]me
+For I [C]come from Alabama with my [G7]banjo on my [C]knee`},
+{id:'circle',title:'Will the Circle Be Unbroken',artist:'Habershon & Gabriel (1907)',text:`[Chorus]
+[G]Will the circle be un[G7]broken
+[C]By and by, by and [G]by?
+Is a better home a[Em]waiting
+[G]In the sky, [D]in the [G]sky?`},
+{id:'red-river',title:'Red River Valley',artist:'Traditional',text:`[Verse]
+[G]From this valley they say you are [D]going
+We will [D7]miss your bright eyes and sweet [G]smile
+For they say you are taking the [C]sunshine
+That has [G]brightened our [D]pathway a [G]while
+
+[Chorus]
+[G]Come and sit by my side if you [D]love me
+Do not [D7]hasten to bid me a[G]dieu
+But re[G7]member the Red River [C]Valley
+And the [G]cowboy that [D]loved you so [G]true`},
+{id:'shenandoah',title:'Shenandoah',artist:'Traditional',text:`Oh [D]Shenan[G]doah, I [D]long to [Bm]see you
+A[G]way, you [D]rolling [A]river
+Oh [D]Shenan[G]doah, I [D]long to [Bm]see you
+A[G]way, I'm [D]bound a[Bm]way
+'Cross the [D]wide [A]Mis[D]souri`},
+{id:'greensleeves',title:'Greensleeves',artist:'Traditional',text:`[Verse]
+A[Em]las, my [D]love, you [C]do me [B7]wrong
+To [Em]cast me [D]off dis[C]courteous[B7]ly
+And [Em]I have [D]loved you [C]oh so [B7]long
+De[Em]lighting [B7]in your [Em]company
+
+[Chorus]
+[G]Greensleeves was [D]all my [C]joy [B7]
+[G]Greensleeves was [D]my de[C]light [B7]
+[G]Greensleeves was my [D]heart of [C]gold [B7]
+And [Em]who but my [B7]lady [Em]Greensleeves`},
+{id:'silent-night',title:'Silent Night',artist:'Franz Gruber',text:`[C]Silent night, holy night
+[G7]All is calm, [C]all is bright
+[F]Round yon virgin [C]mother and child
+[F]Holy infant so [C]tender and mild
+[G7]Sleep in heavenly [C]peace
+[C]Sleep in [G7]heavenly [C]peace`},
+{id:'danny-boy',title:'Danny Boy',artist:'Fred Weatherly (1913)',text:`Oh [C]Danny [C7]boy, the [F]pipes, the pipes are [C]calling
+From glen to [Am]glen, and [D7]down the mountain [G]side [G7]
+The [C]summer's [C7]gone, and [F]all the roses [C]falling
+It's [C]you, it's [Am]you must [G7]go and I must [C]bide`},
+{id:'wild-rover',title:'The Wild Rover',artist:'Traditional',text:`[Verse]
+I've [G]been a wild rover for many a [C]year
+And I've [G]spent all my [D]money on whiskey and [G]beer
+But now I'm returning with gold in great [C]store
+And I [G]never will [D]play the wild rover no [G]more
+
+[Chorus]
+And it's [D]no, nay, never, [G]no nay never no [C]more
+Will I [G]play the wild [C]rover, no [D]never no [G]more`},
+{id:'swing-low',title:'Swing Low, Sweet Chariot',artist:'Traditional spiritual',text:`[D]Swing low, sweet [G]chari[D]ot
+Coming for to carry me [A]home
+[D]Swing low, sweet [G]chari[D]ot
+Coming for to [A]carry me [D]home`}];
+// ---------- state ----------
+const KEY='chhetris-chordbook.site.v1';let st={mine:[],per:{},fs:17,lefty:false,cur:'rising-sun'};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+lefty=!!st.lefty;
+const all=()=>[...st.mine,...LIB];
+const byId=id=>all().find(s=>s.id===id)||LIB[0];
+const $=id=>document.getElementById(id);
+let song,P,parsed;
+const per=()=>st.per[song.id]||(st.per[song.id]={t:0,capo:0});
+function keyOf(){if(parsed.meta.key){const k=pc(parsed.meta.key);if(k)return k}for(const l of parsed.lines)if(l.segs)for(const s of l.segs)if(s.c)return s.c;return null}
+const flatKey=k=>{if(!k)return false;const r=nq(k.q)[0]==='m'&&!/^maj/.test(nq(k.q))?md(k.r+3):k.r;return[5,10,3,8,1].includes(r)};
+function render(){song=byId(st.cur);parsed=parse(song.text);P=per();
+ const k=keyOf(),play=P.t-P.capo,fl=k?flatKey(tr(k,play)):false,sk=k?flatKey(tr(k,P.t)):false;
+ $('title').textContent=song.title;
+ const kn=c=>nm({r:c.r,q:/^m(?!aj)/.test(c.q)?'m':'',b:null},flatKey(c));
+ $('meta').innerHTML=(song.artist?`<span>${esc(song.artist)}</span>`:'')+(k?`<span>Key <b>${esc(kn(tr(k,P.t)))}</b>${P.t?` (original ${esc(kn(k))})`:''}</span>`:'')+(P.capo&&k?`<span>Capo ${P.capo}: play <b>${esc(kn(tr(k,play)))}</b> shapes</span>`:'')+(song.mine?'<span>In your songs</span>':'');
+ $('tVal').textContent=(P.t>0?'+':'')+P.t;$('capo').value=P.capo;
+ document.querySelector('.sheet').style.setProperty('--fs',st.fs+'px');
+ const used=[];let h='';
+ for(const l of parsed.lines){if(l.k==='b'){h+='<div class="bl"></div>';continue}if(l.k==='h'){h+=`<div class="hd">${esc(l.t)}</div>`;continue}
+  const any=l.segs.some(s=>s.c);h+=`<div class="ln${any?'':' nc'}${l.co?' co':''}">`+l.segs.map(s=>{let n='';if(s.c){n=nm(tr(s.c,play),fl);if(!used.includes(n))used.push(n)}return`<span class="sg"><b class="ch"${n?` data-c="${esc(n)}"`:''}>${esc(n)}</b><span class="ly">${esc(s.t)}</span></span>`}).join('')+'</div>'}
+ $('sheet').innerHTML=h;
+ $('dg').innerHTML=used.map(n=>`<figure data-c="${esc(n)}"><figcaption>${esc(n)}</figcaption>${svg(shape(pc(n)))}</figure>`).join('')||'<p class="note">No chords found in this song.</p>';
+ $('edit').hidden=!song.mine;$('lefty').classList.toggle('on',lefty);
+ requestAnimationFrame(()=>document.documentElement.style.setProperty('--stk',(document.querySelector('.top').offsetHeight+16)+'px'))}
+// ---------- controls ----------
+for(let i=0;i<=9;i++)$('capo').insertAdjacentHTML('beforeend',`<option value="${i}">${i?'Fret '+i:'None'}</option>`);
+const bump=f=>{f(per());save();render();pushPer()};
+$('tUp').onclick=()=>bump(p=>{p.t+=1;if(p.t>=12)p.t=0});
+$('tDn').onclick=()=>bump(p=>{p.t-=1;if(p.t<=-12)p.t=0});
+$('capo').onchange=e=>bump(p=>p.capo=+e.target.value);
+$('reset').onclick=()=>bump(p=>{p.t=0;p.capo=0});
+$('fUp').onclick=()=>{st.fs=Math.min(30,st.fs+2);save();render()};
+$('fDn').onclick=()=>{st.fs=Math.max(13,st.fs-2);save();render()};
+$('lefty').onclick=()=>{lefty=st.lefty=!lefty;save();render()};
+$('copy').onclick=async e=>{const play=P.t-P.capo,k=keyOf(),fl=k?flatKey(tr(k,play)):false;let out=song.title+(song.artist?' - '+song.artist:'')+'\n\n';
+ for(const l of parsed.lines){if(l.k==='b'){out+='\n';continue}if(l.k==='h'){out+='['+l.t+']\n';continue}let cl='',ly='';for(const s of l.segs){const n=s.c?nm(tr(s.c,play),fl):'';const w=Math.max(s.t.length,n?n.length+1:0);cl+=n.padEnd(w);ly+=s.t.padEnd(w)}out+=(l.segs.some(s=>s.c)?cl.trimEnd()+'\n':'')+(ly.trim()?ly.trimEnd()+'\n':'')}
+ try{await navigator.clipboard.writeText(out);e.target.textContent='Copied'}catch(x){e.target.textContent='Copy blocked'}setTimeout(()=>e.target.textContent='Copy',1600)};
+let scr=0,acc=0;const loop=()=>{if(!scr)return;acc+=+$('spd').value*.18;if(acc>=1){const se=document.scrollingElement;const b=se.scrollTop;se.scrollTop+=Math.floor(acc);acc%=1;if(se.scrollTop===b&&se.scrollTop>0){scr=0;$('scr').classList.remove('on');return}}requestAnimationFrame(loop)};
+$('scr').onclick=()=>{scr=!scr;$('scr').classList.toggle('on',!!scr);if(scr)requestAnimationFrame(loop)};
+// chord popover + highlight
+const pop=$('pop');
+document.addEventListener('click',e=>{const t=e.target.closest('[data-c]');if(t&&t.classList.contains('ch')){const n=t.dataset.c,r=t.getBoundingClientRect();pop.innerHTML=`<b>${esc(n)}</b>${svg(shape(pc(n)))}`;pop.classList.add('on');pop.style.left=Math.max(8,Math.min(innerWidth-168,r.left-40))+'px';pop.style.top=(r.bottom+170>innerHeight?r.top-178:r.bottom+6)+'px';
+  document.querySelectorAll('.dg figure').forEach(f=>f.classList.toggle('hi',f.dataset.c===n));const f=document.querySelector(`.dg figure[data-c="${CSS.escape(n)}"]`);if(f&&innerWidth<=860)f.scrollIntoView({block:'nearest',inline:'center'});e.stopPropagation();return}
+ if(!e.target.closest('.pop'))pop.classList.remove('on');if(!e.target.closest('.sr'))$('res').classList.remove('on')});
+addEventListener('scroll',()=>pop.classList.remove('on'),{passive:true});
+// ---------- search ----------
+const q=$('q'),res=$('res');let hits=[],hi=0;
+function search(){const v=q.value.trim().toLowerCase();const S=all();
+ hits=v?S.filter(s=>(s.title+' '+(s.artist||'')).toLowerCase().includes(v)).concat(S.filter(s=>!(s.title+' '+(s.artist||'')).toLowerCase().includes(v)&&s.text.replace(/\[[^\]]*\]/g,'').toLowerCase().includes(v))):S;hi=0;
+ if(!hits.length){const e=encodeURIComponent(q.value.trim());res.innerHTML=`<div class="none">“${esc(q.value.trim())}” isn't in your songbook yet. Find the chords on <a href="https://www.ultimate-guitar.com/search.php?search_type=title&value=${e}" target="_blank" rel="noopener">Ultimate Guitar</a> or <a href="https://www.google.com/search?q=${e}%20chords" target="_blank" rel="noopener">Google</a>, copy them, then <a href="#" id="pasteLnk">paste them here</a>.</div>`}
+ else res.innerHTML=hits.map((s,i)=>`<button type="button" data-id="${esc(s.id)}" class="${i===hi?'hi':''}"><span>${esc(s.title)}</span><small>${esc(s.artist||'')}${s.mine?' · yours':''}</small></button>`).join('');
+ res.classList.add('on')}
+q.addEventListener('input',search);q.addEventListener('focus',search);
+q.addEventListener('keydown',e=>{const b=res.querySelectorAll('button');if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();hi=Math.max(0,Math.min(b.length-1,hi+(e.key==='ArrowDown'?1:-1)));b.forEach((x,i)=>x.classList.toggle('hi',i===hi));b[hi]&&b[hi].scrollIntoView({block:'nearest'})}else if(e.key==='Enter'&&hits[hi]){open(hits[hi].id)}else if(e.key==='Escape'){res.classList.remove('on');q.blur()}});
+res.addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(b.dataset.id);if(e.target.id==='pasteLnk'){e.preventDefault();dlg(null,q.value.trim())}});
+function open(id){st.cur=id;save();q.value='';res.classList.remove('on');q.blur();scrollTo(0,0);render()}
+// ---------- add / edit ----------
+let editing=null;const ov=$('ov');
+function dlg(s,title){editing=s;$('dlgT').textContent=s?'Edit song':'Add a song';$('fTitle').value=s?s.title:(title||'');$('fArtist').value=s?s.artist||'':'';$('fText').value=s?s.text:'';$('fDel').hidden=!s;$('fMsg').textContent='Word (.docx), text or ChordPro files';$('fDel').textContent='Delete song';ov.classList.add('on');res.classList.remove('on');setTimeout(()=>(s||title?$('fText'):$('fTitle')).focus(),30)}
+$('addBtn').onclick=()=>dlg(null);$('edit').onclick=()=>dlg(song);$('fCancel').onclick=()=>ov.classList.remove('on');
+ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('on')});
+$('fText').addEventListener('input',e=>{const m=parse(e.target.value).meta;if(m.title&&!$('fTitle').value)$('fTitle').value=m.title;if(m.artist&&!$('fArtist').value)$('fArtist').value=m.artist});
+$('frm').addEventListener('submit',e=>{e.preventDefault();const d={title:$('fTitle').value.trim(),artist:$('fArtist').value.trim(),text:$('fText').value.replace(/\t/g,'    '),mine:true};
+ if(editing)Object.assign(editing,d);else{d.id='my-'+Date.now();st.mine.unshift(d);editing=d}st.cur=editing.id;save();ov.classList.remove('on');render();cloudPut(editing)});
+$('fDel').onclick=e=>{if(e.target.textContent!=='Tap again to delete'){e.target.textContent='Tap again to delete';return}st.mine=st.mine.filter(s=>s!==editing);delete st.per[editing.id];cloudDel(editing.id);pushPer();st.cur=LIB[0].id;save();ov.classList.remove('on');render()};
+// ---------- open a file ----------
+async function unzip(buf,want){const u=new Uint8Array(buf),v=new DataView(buf);let e=u.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('zip');
+ let o=v.getUint32(e+16,true);const n=v.getUint16(e+10,true);
+ for(let i=0;i<n;i++){const m=v.getUint16(o+10,true),cs=v.getUint32(o+20,true),nl=v.getUint16(o+28,true),xl=v.getUint16(o+30,true),cl=v.getUint16(o+32,true),lo=v.getUint32(o+42,true),name=new TextDecoder().decode(u.subarray(o+46,o+46+nl));
+  if(name===want){const d=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),raw=u.subarray(d,d+cs);if(m===0)return new TextDecoder().decode(raw);return await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}
+  o+=46+nl+xl+cl}throw new Error('zip')}
+async function docxText(file){const xml=await unzip(await file.arrayBuffer(),'word/document.xml');const d=new DOMParser().parseFromString(xml,'application/xml');const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';const out=[];
+ for(const p of d.getElementsByTagNameNS(W,'p')){let t='';const walk=n=>{for(const c of n.childNodes){if(c.namespaceURI===W){if(c.localName==='t')t+=c.textContent;else if(c.localName==='tab')t+='    ';else if(c.localName==='br'||c.localName==='cr')t+='\n';else if(c.localName!=='p')walk(c)}else if(c.nodeType===1)walk(c)}};walk(p);out.push(t.replace(/ /g,' '))}
+ return out.join('\n')}
+function fromFile(text,fname){let L=text.replace(/\r/g,'').replace(/\t/g,'    ').split('\n');while(L.length&&!L[0].trim())L.shift();
+ let title='',artist='';const h=L[0]||'';if(h&&!chordCols(h)&&!hasCP(h)&&!HDR.test(h)&&!/^\s*[\[{]/.test(h)&&h.length<90&&(/\bchords?\b|\btabs?\b| - /i.test(h)||!L[1]?.trim()||chordCols(L[1]||''))){const c=h.replace(/\s*\b(chords?|tabs?|lyrics)\b\s*$/i,'').trim(),k=c.indexOf(' - ');if(k>0){artist=c.slice(0,k).trim();title=c.slice(k+3).trim()}else title=c;L.shift()}
+ let key='';const JUNK=/^\s*(by\s.+|.*\b\d[\d,.]*\s*(views|saves|comments).*|author:.*|difficulty:.*|speed:.*|transpose|official version.*|tuning:.*|key:.*|capo:.*|edit|print|autoscroll|chords|tab|x)\s*$/i;
+ while(L.length&&!chordCols(L[0])&&!/^\s*\[/.test(L[0])&&!HDR.test(L[0])&&(JUNK.test(L[0])||!L[0].trim())){const l=L.shift().trim();let m;if(m=/^by\s+(.+)$/i.exec(l)){{const a=m[1].replace(/^misc\s+[^/]*\//i,'').trim();if(!/^misc\b/i.test(a))artist=a}}if(m=/\bkey:\s*([A-G][#b]?m?)/i.exec(l))key=m[1]}
+ if(key)L.unshift('{key: '+key+'}');
+ if(!title)title=fname.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ');return{title,artist,text:L.join('\n').replace(/^\n+/,'').replace(/\n{3,}/g,'\n\n')}}
+$('fFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const msg=$('fMsg');msg.textContent='Reading '+f.name+'…';
+ try{const raw=/\.docx$/i.test(f.name)?await docxText(f):await f.text();const r=fromFile(raw,f.name);$('fText').value=r.text;if(!$('fTitle').value||!editing)$('fTitle').value=r.title;if(r.artist&&(!$('fArtist').value||!editing))$('fArtist').value=r.artist;
+  const n=parse(r.text).lines.filter(l=>l.segs&&l.segs.some(s=>s.c)).length;msg.textContent=n?`Loaded ${f.name}: ${n} lines with chords. Check the title, then Save.`:`Loaded ${f.name}, but no chords were found in it.`}
+ catch(x){msg.textContent='Could not read that file. Try saving it as .docx or .txt.'}e.target.value=''});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){ov.classList.remove('on');pop.classList.remove('on')}});
+render();
+function cloudPut(){}function cloudDel(){}function pushPer(){}
+}
+</script>
+</body>
+</html>
