@@ -121,7 +121,7 @@ input[type=range]{accent-color:var(--ctl);width:90px}
     <div class="res" id="res" role="listbox"></div>
   </div>
   <button class="hbtn" id="addBtn">+ Add a song</button>
-  <span class="sync" id="sync">Songs save on this device</span>
+  <button class="hbtn" id="unl">Unlock my songs</button>
 </header>
 <main>
   <section class="top">
@@ -139,6 +139,13 @@ input[type=range]{accent-color:var(--ctl);width:90px}
   <aside class="dia"><div class="dbox"><h2>Chords in this song</h2><div class="dg" id="dg"></div><p class="note">Tap any chord name in the song to see its shape. Diagrams show the shape you play, so they follow the capo.</p></div></aside>
 </main>
 <div class="pop" id="pop"></div>
+<div class="ov" id="uov"><form class="dlg" id="ufrm" style="width:min(420px,100%)">
+  <h2>Unlock my songs</h2>
+  <p>Your own song book is stored locked on this site. Enter its password once and this device remembers it.</p>
+  <label>Password<input id="upw" type="password" autocomplete="current-password" required></label>
+  <p id="umsg" style="margin:10px 0 0"></p>
+  <div class="row"><button type="button" class="ib" id="uLock" hidden>Lock again</button><button type="button" class="ib" id="uCancel">Cancel</button><button class="ib pri">Unlock</button></div>
+</form></div>
 <div class="ov" id="ov"><form class="dlg" id="frm">
   <h2 id="dlgT">Add a song</h2>
   <p>Paste a chord sheet from any site or book. Chords written above the lyrics and ChordPro like <code>[Am]There is a [C]house</code> both work.</p>
@@ -307,7 +314,8 @@ const KEY='chhetris-chordbook.site.v1';let st={mine:[],per:{},fs:17,lefty:false,
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st=Object.assign(st,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 lefty=!!st.lefty;
-const all=()=>[...st.mine,...LIB];
+let BOOK=[];
+const all=()=>[...st.mine,...BOOK,...LIB];
 const byId=id=>all().find(s=>s.id===id)||LIB[0];
 const $=id=>document.getElementById(id);
 let song,P,parsed;
@@ -354,7 +362,7 @@ const q=$('q'),res=$('res');let hits=[],hi=0;
 function search(){const v=q.value.trim().toLowerCase();const S=all();
  hits=v?S.filter(s=>(s.title+' '+(s.artist||'')).toLowerCase().includes(v)).concat(S.filter(s=>!(s.title+' '+(s.artist||'')).toLowerCase().includes(v)&&s.text.replace(/\[[^\]]*\]/g,'').toLowerCase().includes(v))):S;hi=0;
  if(!hits.length){const e=encodeURIComponent(q.value.trim());res.innerHTML=`<div class="none">“${esc(q.value.trim())}” isn't in your songbook yet. Find the chords on <a href="https://www.ultimate-guitar.com/search.php?search_type=title&value=${e}" target="_blank" rel="noopener">Ultimate Guitar</a> or <a href="https://www.google.com/search?q=${e}%20chords" target="_blank" rel="noopener">Google</a>, copy them, then <a href="#" id="pasteLnk">paste them here</a>.</div>`}
- else res.innerHTML=hits.map((s,i)=>`<button type="button" data-id="${esc(s.id)}" class="${i===hi?'hi':''}"><span>${esc(s.title)}</span><small>${esc(s.artist||'')}${s.mine?' · yours':''}</small></button>`).join('');
+ else res.innerHTML=hits.map((s,i)=>`<button type="button" data-id="${esc(s.id)}" class="${i===hi?'hi':''}"><span>${esc(s.title)}</span><small>${esc(s.artist||'')}${s.mine?' · yours':s.book?' · my songs':''}</small></button>`).join('');
  res.classList.add('on')}
 q.addEventListener('input',search);q.addEventListener('focus',search);
 q.addEventListener('keydown',e=>{const b=res.querySelectorAll('button');if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();hi=Math.max(0,Math.min(b.length-1,hi+(e.key==='ArrowDown'?1:-1)));b.forEach((x,i)=>x.classList.toggle('hi',i===hi));b[hi]&&b[hi].scrollIntoView({block:'nearest'})}else if(e.key==='Enter'&&hits[hi]){open(hits[hi].id)}else if(e.key==='Escape'){res.classList.remove('on');q.blur()}});
@@ -390,6 +398,18 @@ $('fFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)r
  catch(x){msg.textContent='Could not read that file. Try saving it as .docx or .txt.'}e.target.value=''});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){ov.classList.remove('on');pop.classList.remove('on')}});
 render();
+// ---------- locked personal song book ----------
+const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function unlock(pw){const r=await fetch('songs.enc.json',{cache:'no-cache'});if(!r.ok)throw new Error('fetch');const e=await r.json();const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(e.salt),iterations:e.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.iv)},key,b64(e.data));const arr=JSON.parse(new TextDecoder().decode(pt));
+ BOOK=arr.map(x=>({id:String(x.id),title:String(x.title||''),artist:String(x.artist||''),text:String(x.text||''),book:true}));$('unl').textContent='My songs ('+BOOK.length+')';render()}
+const uov=$('uov'),PWK='fretbook.pw';
+$('unl').onclick=()=>{if(BOOK.length){q.value='';search();res.innerHTML=BOOK.map((s,i)=>`<button type="button" data-id="${esc(s.id)}"><span>${esc(s.title)}</span><small>${esc(s.artist)} · my songs</small></button>`).join('')+'<button type="button" id="lockB"><span>Lock my songs on this device</span><small></small></button>';hits=BOOK.slice();res.classList.add('on');return}$('umsg').textContent='';$('uLock').hidden=true;uov.classList.add('on');setTimeout(()=>$('upw').focus(),30)};
+res.addEventListener('click',e=>{if(e.target.closest('#lockB')){try{localStorage.removeItem(PWK)}catch(x){}BOOK=[];$('unl').textContent='Unlock my songs';res.classList.remove('on');render()}});
+$('uCancel').onclick=()=>uov.classList.remove('on');uov.addEventListener('click',e=>{if(e.target===uov)uov.classList.remove('on')});
+$('ufrm').addEventListener('submit',async e=>{e.preventDefault();const pw=$('upw').value;$('umsg').textContent='Unlocking…';try{await unlock(pw);try{localStorage.setItem(PWK,pw)}catch(x){}uov.classList.remove('on');$('upw').value='';const first=BOOK[0];if(first){st.cur=first.id;save();render()}}catch(x){$('umsg').textContent=x.message==='fetch'?'Could not load your songs. Check your connection.':'Wrong password. Try again.'}});
+try{const pw=localStorage.getItem(PWK);if(pw)unlock(pw).catch(()=>{})}catch(x){}
 function cloudPut(){}function cloudDel(){}function pushPer(){}
 }
 </script>
